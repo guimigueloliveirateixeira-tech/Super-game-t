@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Game TV — Mundo Gigante</title>
+<style>
+:root{--ink:#17243a;--blue:#2768d8;--gold:#ffd34e;--glass:rgba(255,255,255,.92)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#101b32;color:var(--ink);overflow:hidden}
+#game{display:block;width:100vw;height:100vh;background:#8dd9f4;touch-action:none}
+.panel{position:fixed;background:var(--glass);backdrop-filter:blur(8px);border:2px solid #fff;border-radius:18px;box-shadow:0 8px 25px #10204035}
+#top{top:10px;left:10px;right:10px;padding:9px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.logo{font-weight:1000;font-size:clamp(16px,3vw,24px);color:#2058b8}.stats{font-weight:800;font-size:13px}
+button{border:0;border-radius:12px;padding:9px 13px;background:#2768d8;color:white;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #17428d}
+button:active{transform:translateY(2px);box-shadow:none}button.secondary{background:#e8efff;color:#214b91;box-shadow:0 3px 0 #bdccef}
+#leftpanel{left:10px;top:94px;padding:12px;width:min(205px,43vw);max-height:62vh;overflow:auto}
+#leftpanel h3{margin:0 0 8px;font-size:15px}#districts{display:grid;gap:6px}#districts button{width:100%;text-align:left;padding:8px;font-size:12px}
+#rightpanel{right:10px;top:94px;padding:12px;width:min(190px,40vw)}
+#rightpanel p{font-size:12px;line-height:1.35;margin:5px 0 10px}
+#message{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:10px 16px;max-width:90vw;text-align:center;font-weight:800;font-size:13px}
+#controls{position:fixed;bottom:15px;left:14px;display:grid;grid-template-columns:repeat(3,44px);gap:5px}
+#controls button{height:42px;padding:0;font-size:20px;background:#ffffffdf;color:#214b91;box-shadow:0 3px 0 #9eb5db}
+#controls .empty{visibility:hidden}
+#start{position:fixed;inset:0;background:linear-gradient(145deg,#66d6e9,#6bbd83 55%,#f7d66c);display:grid;place-items:center;padding:20px}
+.startcard{width:min(560px,95vw);padding:26px;text-align:center;border-radius:28px;background:#ffffffed;box-shadow:0 18px 60px #10204055}
+.startcard h1{font-size:clamp(30px,7vw,54px);margin:0;color:#2058b8;line-height:1}.startcard p{line-height:1.5}.startcard .big{font-size:18px;padding:14px 28px;background:#ff9f32;box-shadow:0 4px 0 #c66c17}
+#help{position:fixed;inset:0;background:#0d183acc;display:none;place-items:center;padding:18px}
+.helpbox{max-width:480px;padding:22px;background:white;border-radius:20px;line-height:1.5}
+@media(max-width:650px){#rightpanel{top:auto;bottom:80px;right:9px;width:150px}#leftpanel{top:88px;width:150px}#top{align-items:flex-start}.stats{font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="top" class="panel">
+ <div class="logo">🌟 SUPER GAME TV</div>
+ <div class="stats">🪙 <span id="coins">0</span> moedas &nbsp; 👥 <span id="people">50000</span> habitantes &nbsp; 📍 <span id="district">Praça Central</span></div>
+ <div><button class="secondary" id="sound">🔊 Som</button> <button class="secondary" id="helpBtn">❔ Ajuda</button></div>
+</div>
+<aside id="leftpanel" class="panel"><h3>🗺️ Explorar bairros</h3><div id="districts"></div></aside>
+<aside id="rightpanel" class="panel"><h3>🎒 Mochila</h3><p id="inventory">Moedas: 0<br>Bilhetes: 0</p><h3>🚗 Transportes</h3><p>Escolhe como passear pelo mundo.</p><div style="display:grid;gap:6px"><button data-ride="A pé">🚶 A pé</button><button data-ride="Bicicleta">🚲 Bicicleta</button><button data-ride="Carro">🚗 Carro</button><button data-ride="Autocarro">🚌 Autocarro</button></div></aside>
+<div id="controls">
+ <span class="empty"></span><button data-move="up">▲</button><span class="empty"></span>
+ <button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button>
+</div>
+<div id="message" class="panel">Bem-vindo ao Super Game TV! Explora a Praça Central.</div>
+<div id="start"><div class="startcard">
+ <div style="font-size:58px">🌈🏡🎡</div><h1>SUPER GAME TV</h1><h2>O Mundo Gigante</h2>
+ <p>Uma cidade para explorar, com 9 bairros, habitantes, animais, lojas, restaurantes, transportes e muitos segredos.</p>
+ <p><b>Como jogar:</b> usa as setas do teclado ou os botões no ecrã para passear.</p>
+ <button class="big" id="play">▶ ENTRAR NO MUNDO</button>
+ <p style="font-size:11px;color:#667">Protótipo de jogo criado num único ficheiro HTML.</p>
+ </div></div>
+<div id="help"><div class="helpbox"><h2>❔ Como jogar</h2><p>• Anda com as setas do teclado ou com os botões do tablet.<br>• Escolhe um bairro no painel esquerdo.<br>• Usa os transportes no painel direito.<br>• Aproxima-te dos objetos brilhantes para encontrar moedas.<br>• O mundo é uma versão inicial que podes continuar a melhorar.</p><button id="closeHelp">Já percebi!</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=0,H=0,started=false,coins=0,ride='A pé',sound=true,zone='Praça Central';
+const districts=['Praça Central','Bairro das Casas','Bairro da Praia','Bairro da Floresta','Bairro dos Dinossauros','Bairro das Montanhas','Bairro dos Jogos','Bairro do Espaço','Bairro das Piscinas','Bairro dos Animais'];
+const colors=['#83d7a1','#f5d17c','#65c9e8','#72bd79','#b4a1db','#9cc4df','#e99a9c','#5666b9','#68cde0','#b3d58b'];
+let player={x:0,y:0,dir:0},keys={},objects=[],lastCoin=0;
+function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight;draw()}
+addEventListener('resize',resize);
+function makeWorld(){objects=[];for(let i=0;i<100;i++){let x=(Math.random()-.5)*1900,y=(Math.random()-.5)*1300;let kind=['house','tree','shop','car','animal','lamp','fountain','bench'][i%8];objects.push({x,y,kind,scale:.7+Math.random()*.65,seed:i})}}
+makeWorld();
+function project(x,y){return {x:W/2+(x-player.x)*.78,y:H/2+(y-player.y)*.48}}
+function polygon(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function drawGround(){let c=colors[districts.indexOf(zone)]||'#83d7a1';ctx.fillStyle=c;ctx.fillRect(0,0,W,H);
+ // caminhos em perspetiva
+ ctx.fillStyle='#e8d8ad';ctx.beginPath();ctx.moveTo(W*.42,H);ctx.lineTo(W*.58,H);ctx.lineTo(W*.54,0);ctx.lineTo(W*.46,0);ctx.fill();
+ ctx.fillStyle='#f4e7c7';ctx.beginPath();ctx.moveTo(0,H*.46);ctx.lineTo(W,H*.40);ctx.lineTo(W,H*.49);ctx.lineTo(0,H*.56);ctx.fill();
+ // relva decorativa
+ for(let i=0;i<90;i++){let x=(i*137)%W,y=(i*83)%H;ctx.fillStyle=i%2?'#ffffff30':'#267d4230';ctx.fillRect(x,y,3,3)}
+}
+function drawObject(o){let p=project(o.x,o.y),s=o.scale; if(p.x<-100||p.x>W+100||p.y<-130||p.y>H+100)return;
+ ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);
+ if(o.kind==='house'){polygon([{x:-27,y:0},{x:0,y:-20},{x:27,y:0},{x:27,y:35},{x:-27,y:35}],'#ffe4a8','#8e623d');polygon([{x:-32,y:0},{x:0,y:-31},{x:32,y:0}],'#d85c50','#88433c');ctx.fillStyle='#8b5639';ctx.fillRect(-6,13,12,22);ctx.fillStyle='#8edcf0';ctx.fillRect(-21,7,10,10);ctx.fillRect(11,7,10,10)}
+ if(o.kind==='tree'){ctx.fillStyle='#795234';ctx.fillRect(-5,5,10,28);ctx.fillStyle=['#248b50','#37a95d','#5cbf64'][o.seed%3];ctx.beginPath();ctx.arc(0,-5,22,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(-13,4,13,0,Math.PI*2);ctx.arc(13,4,13,0,Math.PI*2);ctx.fill()}
+ if(o.kind==='shop'){ctx.fillStyle='#fff0c8';ctx.fillRect(-29,-4,58,39);ctx.fillStyle='#e75f62';ctx.fillRect(-31,-12,62,14);for(let j=0;j<5;j++){ctx.fillStyle=j%2?'#fff':'#e75f62';ctx.fillRect(-30+j*12,-12,12,14)}ctx.fillStyle='#68b7db';ctx.fillRect(-8,10,16,25);ctx.fillStyle='#243b5a';ctx.font='bold 8px Arial';ctx.fillText('LOJA',-12,3)}
+ if(o.kind==='car'){ctx.fillStyle='#e74e4e';ctx.fillRect(-25,0,50,18);ctx.fillStyle='#b9e8f4';ctx.fillRect(-13,-10,26,12);ctx.fillStyle='#26334b';ctx.beginPath();ctx.arc(-14,19,6,0,7);ctx.arc(14,19,6,0,7);ctx.fill()}
+ if(o.kind==='animal'){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,8,17,11,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(15,0,8,0,7);ctx.fill();ctx.fillStyle='#333';ctx.fillRect(18,-2,2,2)}
+ if(o.kind==='lamp'){ctx.fillStyle='#68533b';ctx.fillRect(-3,-25,6,60);ctx.fillStyle='#ffe16a';ctx.beginPath();ctx.arc(0,-27,10,0,7);ctx.fill()}
+ if(o.kind==='fountain'){ctx.fillStyle='#8ed8eb';ctx.beginPath();ctx.ellipse(0,17,29,12,0,0,7);ctx.fill();ctx.fillStyle='#c3f4ff';ctx.fillRect(-3,-15,6,30);ctx.beginPath();ctx.arc(0,-18,6,0,7);ctx.fill()}
+ if(o.kind==='bench'){ctx.fillStyle='#a96837';ctx.fillRect(-22,0,44,7);ctx.fillRect(-18,-10,36,8);ctx.fillRect(-17,7,4,13);ctx.fillRect(13,7,4,13)}
+ ctx.restore();
+}
+function drawPlayer(){let p=project(0,0);ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#24334e';ctx.beginPath();ctx.ellipse(0,13,13,5,0,0,7);ctx.fill();ctx.fillStyle='#ffcc8a';ctx.beginPath();ctx.arc(0,-10,9,0,7);ctx.fill();ctx.fillStyle='#2771d5';ctx.fillRect(-9,0,18,18);ctx.fillStyle='#24334e';ctx.fillRect(-7,17,5,9);ctx.fillRect(3,17,5,9);ctx.fillStyle='#222';ctx.fillRect(-4,-12,2,2);ctx.fillRect(3,-12,2,2);ctx.restore()}
+function draw(){if(!W)return;drawGround();objects.slice().sort((a,b)=>a.y-b.y).forEach(drawObject);drawPlayer();ctx.fillStyle='#18334c';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('⭐ Praça Central',W/2,H/2-43)}
+function move(dx,dy){if(!started)return;let speed=ride==='Carro'?13:ride==='Bicicleta'?9:ride==='Autocarro'?11:5;player.x=Math.max(-950,Math.min(950,player.x+dx*speed));player.y=Math.max(-650,Math.min(650,player.y+dy*speed));if(Math.random()<.035){coins++;document.getElementById('coins').textContent=coins;document.getElementById('inventory').innerHTML='Moedas: '+coins+'<br>Bilhetes: '+Math.floor(coins/5);say('Encontraste uma moeda! 🪙')}draw()}
+function say(t){document.getElementById('message').textContent=t}
+function setZone(z){zone=z;player.x=0;player.y=0;document.getElementById('district').textContent=z;say('Chegaste a '+z+'! Explora tudo.');draw()}
+districts.forEach((d,i)=>{let b=document.createElement('button');b.textContent=['🏛️ ','🏡 ','🏖️ ','🌳 ','🦕 ','⛰️ ','🎮 ','🚀 ','🏊 ','🐾 '][i]+d;b.className='secondary';b.onclick=()=>setZone(d);document.getElementById('districts').appendChild(b)});
+document.querySelectorAll('[data-ride]').forEach(b=>b.onclick=()=>{ride=b.dataset.ride;say('Agora estás a viajar: '+ride+'!')});
+document.querySelectorAll('[data-move]').forEach(b=>{let m=b.dataset.move,dx=m==='left'?-1:m==='right'?1:0,dy=m==='up'?-1:m==='down'?1:0;b.addEventListener('pointerdown',e=>{e.preventDefault();move(dx,dy);let timer=setInterval(()=>move(dx,dy),100);b.setPointerCapture(e.pointerId);b.addEventListener('pointerup',()=>clearInterval(timer),{once:true})})});
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','w'].includes(k))move(0,-1);if(['arrowdown','s'].includes(k))move(0,1);if(['arrowleft','a'].includes(k))move(-1,0);if(['arrowright','d'].includes(k))move(1,0)});
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';say('A aventura começou! Usa as setas para explorar.');draw()};
+document.getElementById('helpBtn').onclick=()=>document.getElementById('help').style.display='grid';
+document.getElementById('closeHelp').onclick=()=>document.getElementById('help').style.display='none';
+document.getElementById('sound').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊 Som':'🔇 Som';say(sound?'Som ativado.':'Som desligado.')};
+resize();
+})();
+</script>
+</body></html>
